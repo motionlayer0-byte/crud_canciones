@@ -1,0 +1,47 @@
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: spotify_app
+    container_name: spotify_app
+    volumes:
+      - ./:/var/www
+    working_dir: /var/www
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: spotify
+      DB_USERNAME: spotify
+      DB_PASSWORD: spotify
+    depends_on:
+      - db
+    command: bash -lc "composer install --no-interaction --prefer-dist && php artisan key:generate --ansi || true; php artisan migrate --force || true; php artisan serve --host=0.0.0.0 --port=8000"
+
+  db:
+    image: mysql:8.0
+    container_name: spotify_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: spotify
+      MYSQL_USER: spotify
+      MYSQL_PASSWORD: spotify
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+volumes:
+  db_data:
+
+networks:
+  default:
+    driver: bridge
+
